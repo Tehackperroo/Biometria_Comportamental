@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Biometría Conductual IA</title>
+</head>
+<body>
+
+<h2>Biometría Conductual con IA</h2>
+
+<label>Modo:</label>
+<select id="mode">
+    <option value="train">Entrenar</option>
+    <option value="verify">Verificar</option>
+</select>
+
+<br><br>
+
+<input type="password" id="password" placeholder="Escribe aquí...">
+<br><br>
+
+<button onclick="sendData()">Enviar</button>
+<button onclick="buildModel()">Entrenar Modelo</button>
+
+<p id="result"></p>
+
+<script>
+let timings = [];
+let lastTime = null;
+
+const input = document.getElementById("password");
+
+input.addEventListener("keydown", function() {
+    let now = performance.now();
+    if (lastTime !== null) {
+        timings.push(now - lastTime);
+    }
+    lastTime = now;
+});
+
+function sendData() {
+    let mode = document.getElementById("mode").value;
+    let endpoint = mode === "train" ? "/train" : "/verify";
+
+    fetch(endpoint, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ timings: timings })
+    })
+    .then(res => res.json())
+    .then(data => {
+        document.getElementById("result").innerText = data.message;
+        timings = [];
+        lastTime = null;
+        input.value = "";
+    });
+}
+
+function buildModel() {
+    fetch("/build_model", { method: "POST" })
+    .then(res => res.json())
+    .then(data => {
+        document.getElementById("result").innerText = data.message;
+    });
+}
+</script>
+
+</body>
+</html>
